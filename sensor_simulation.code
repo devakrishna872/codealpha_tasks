@@ -1,0 +1,43 @@
+const int PIR_PIN = 2;
+const int LDR_PIN = A0;
+const int LED_PIN = 9;
+
+const int LIGHT_THRESHOLD = 500;
+
+void setup() {
+  pinMode(PIR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  digitalWrite(LED_PIN, LOW);
+
+  Serial.begin(9600);
+  Serial.println("Smart Room Occupancy and Light Controller Started");
+}
+
+void loop() {
+  int pirState = digitalRead(PIR_PIN);
+  int ldrValue = analogRead(LDR_PIN);
+
+  bool isPersonPresent = (pirState == HIGH);
+  bool isRoomDark = (ldrValue < LIGHT_THRESHOLD);
+
+  bool ledOn = false;
+  if (isPersonPresent && isRoomDark) {
+    digitalWrite(LED_PIN, HIGH);
+    ledOn = true;
+  } else {
+    digitalWrite(LED_PIN, LOW);
+    ledOn = false;
+  }
+
+  Serial.print("PIR Status: ");
+  Serial.print(isPersonPresent ? "Motion Detected" : "No Motion");
+  Serial.print(" | LDR Reading: ");
+  Serial.print(ldrValue);
+  Serial.print(" (");
+  Serial.print(isRoomDark ? "Dark" : "Bright");
+  Serial.print(") | LED Status: ");
+  Serial.println(ledOn ? "ON" : "OFF");
+
+  delay(500);
+}
